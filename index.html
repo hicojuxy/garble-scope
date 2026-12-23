@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乱码示波器</title>
+<meta name="description" content="拖动接收端的波特率，看串口数据是在哪一位开始变成乱码的。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%2310202b'/><path d='M4 11h6v11h7V11h5v11h6' fill='none' stroke='%23ffd23f' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>乱码示波器</h1>
+    <p>拖动接收端的波特率，看串口数据从哪一位开始读错。</p>
+  </header>
+
+  <section class="ends">
+    <div class="end tx">
+      <label class="tag" for="text">发送</label>
+      <textarea id="text" maxlength="60" rows="2" spellcheck="false"></textarea>
+      <div class="opts">
+        <label>波特率 <select id="txBaud"></select></label>
+        <label>编码 <select id="txEnc"><option value="utf-8">UTF-8</option><option value="gbk">GBK</option></select></label>
+      </div>
+    </div>
+    <div class="end rx">
+      <span class="tag" id="rxTag">接收</span>
+      <output id="received" aria-labelledby="rxTag" for="text drift rxBaud"></output>
+      <div class="opts">
+        <label>波特率 <select id="rxBaud"></select></label>
+        <label>编码 <select id="rxEnc"><option value="utf-8">UTF-8</option><option value="gbk">GBK</option></select></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="drift">
+    <label for="drift">接收端时钟偏差</label>
+    <input id="drift" type="range" min="-15" max="15" step="0.1" aria-describedby="diagnosis">
+    <output id="driftValue" for="drift"></output>
+  </section>
+
+  <section class="screen" aria-label="波形">
+    <div id="scroller" tabindex="0" role="img" aria-label="串口波形，可左右滚动">
+      <div id="spacer"><canvas id="scope"></canvas></div>
+    </div>
+    <ul class="legend">
+      <li><i class="wave"></i>发送端波形</li>
+      <li><i class="dot"></i>采样点在正确的位上</li>
+      <li><i class="cross">×</i>采到了别的位</li>
+    </ul>
+  </section>
+
+  <p id="diagnosis" role="status"></p>
+
+  <section class="more">
+    <div class="presets" id="presets" role="group" aria-label="常见情况"></div>
+    <div class="opts">
+      <label>校验 <select id="parity"><option value="none">无</option><option value="even">偶</option><option value="odd">奇</option></select></label>
+      <label>停止位 <select id="stop"><option>1</option><option>2</option></select></label>
+      <button id="share" type="button">复制链接</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>这里的接收器在每一位的正中间采样一次。真实芯片会过采样，容差通常更小，请以数据手册为准。</p>
+    <a href="https://github.com/hicojuxy/garble-scope">源代码</a>
+  </footer>
+</main>
+</body>
+</html>
